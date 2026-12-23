@@ -162,16 +162,27 @@ with st.sidebar:
         state.progress.clear()
         st.rerun()
 
-if not key or not upload:
+sample = HERE / "sample_lecture.txt"
+if upload:
+    state.use_sample = False
+if not key or not (upload or state.get("use_sample")):
     missing = " و".join(x for x, ok in [("ارفع ملف المحاضرة", upload), ("حط مفتاح الـ API", key)] if not ok)
     hero(f"آني مساعدك الدراسي. أجاوبك من محاضرتك، أمتحنك، وأتذكر وين تغلط.<br>حتى نبدي، {missing} من القائمة الجانبية.")
+    if key and st.button("جرب بمحاضرة جاهزة"):
+        state.use_sample = True
+        st.rerun()
     st.stop()
 
-agent_id = (upload.file_id, key)
+agent_id = (upload.file_id if upload else "sample", key)
 if state.get("agent_id") != agent_id:
     try:
         with st.spinner("دا أقرأ المحاضرة..."):
-            lecture = Lecture.from_file(upload.name, upload)
+            if upload:
+                lecture = Lecture.from_file(upload.name, upload)
+            else:
+                with sample.open("rb") as f:
+                    lecture = Lecture.from_file("Robot Control.txt", f)
+
     except Exception as e:
         st.error(str(e) if isinstance(e, ValueError) else f"ما كدرت أقرأ الملف: {e}")
         st.stop()

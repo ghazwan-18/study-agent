@@ -1,0 +1,20 @@
+Introduction to Robot Control
+A robot control system makes the robot follow a desired motion. The desired value is called the reference (setpoint). The measured value is the output. The error is the difference: e = reference - output.
+مقدمة: نظام السيطرة يخلي الروبوت يتبع الحركة المطلوبة، والخطأ هو الفرق بين المطلوب والفعلي.Open Loop and Closed Loop Control
+Open loop control sends a command without measuring the result. It is simple and cheap, but it cannot correct disturbances.
+Closed loop control uses a sensor to measure the output and feeds it back to the controller. Feedback reduces the effect of disturbances and model errors, but a badly tuned loop can become unstable.
+Example: a timer-based toaster is open loop. An air conditioner with a thermostat is closed loop.Main Components of a Robot
+Actuators create motion, for example DC motors, servo motors and stepper motors.
+Sensors measure the state. An encoder measures the joint angle. An IMU measures acceleration and angular velocity.
+The controller compares the reference with the measurement and computes the command to the actuator.PID Controller
+The control law is u = Kp*e + Ki*integral(e) + Kd*de/dt.
+Proportional (P): reacts to the present error. A larger Kp gives a faster response, but too much causes overshoot and oscillation.
+Integral (I): accumulates past error and removes the steady-state error. Too much Ki causes overshoot and integral windup.
+Derivative (D): reacts to the rate of change of the error and adds damping. It is sensitive to measurement noise.Step Response Measures
+Rise time: the time to go from 10% to 90% of the final value.
+Overshoot: how much the output exceeds the final value, in percent.
+Settling time: the time after which the output stays within 2% of the final value.
+Steady-state error: the error that remains after a long time.Forward and Inverse Kinematics
+Forward kinematics finds the position of the end effector from the joint angles.
+For a two-link planar arm: x = L1*cos(q1) + L2*cos(q1+q2), y = L1*sin(q1) + L2*sin(q1+q2).
+Inverse kinematics finds the joint angles that reach a desired position. It may have several solutions, one solution, or none if the point is outside the workspace.

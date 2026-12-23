@@ -77,7 +77,8 @@ class Lecture:
                 pages.append((i, "\n".join(parts)))
         elif ext == ".txt":
             text = file.read().decode("utf-8", errors="replace")
-            pages = [(i // 1500 + 1, text[i:i + 1500]) for i in range(0, len(text), 1500)]
+            parts = text.split("\f") if "\f" in text else [text[i:i + 1500] for i in range(0, len(text), 1500)]
+            pages = list(enumerate(parts, 1))
         else:
             raise ValueError("نوع الملف غير مدعوم. استخدم PDF أو PPTX أو TXT.")
         return cls(name, pages)
