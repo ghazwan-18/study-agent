@@ -17,7 +17,8 @@ from openai import OpenAI
 
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 # إذا الأول مزدحم أو خلص حده المجاني، الايجنت يجرب اللي بعده.
-MODELS = ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-2.5-flash"]
+MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"]     # الأسرع أول
+TIMEOUT = 40         # إذا الموديل تأخر أكثر من هذا (ثانية)، نجرب اللي بعده
 MAX_STEPS = 8        # أقصى عدد خطوات للسؤال الواحد، حتى ما يدخل بحلقة لا نهائية
 MAX_HISTORY = 40     # أقصى عدد رسائل نحتفظ بيها بالذاكرة القصيرة
 LETTERS = "ABCD"
@@ -194,7 +195,7 @@ class AgentError(Exception):
 
 class StudyAgent:
     def __init__(self, api_key, lecture, progress=None, base_url=BASE_URL, models=None):
-        self.client = OpenAI(api_key=api_key, base_url=base_url, max_retries=1, timeout=90)
+        self.client = OpenAI(api_key=api_key, base_url=base_url, max_retries=0, timeout=TIMEOUT)
         self.models = list(models or MODELS)
         self.lecture = lecture
         self.progress = progress or Progress()
@@ -268,6 +269,8 @@ class StudyAgent:
                 self.models.insert(0, model)
                 return reply.choices[0].message
             except (openai.RateLimitError, openai.NotFoundError, openai.InternalServerError) as e:
+                last = e
+            except openai.APITimeoutError as e:
                 last = e
             except openai.APIConnectionError as e:
                 raise AgentError("ما كدرت أتصل بالإنترنت أو بالخدمة. تأكد من الاتصال وجرب مرة ثانية.") from e
