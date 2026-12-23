@@ -8,7 +8,14 @@ import streamlit as st
 
 from agent import BASE_URL, AgentError, Lecture, Progress, StudyAgent
 
-HOSTED = bool(os.getenv("RENDER") or os.getenv("HOSTED"))   # البرنامج على سيرفر مو على الحاسبة
+# على Streamlit Cloud المفتاح ينحط بـ Secrets
+try:
+    if "GEMINI_API_KEY" in st.secrets:
+        os.environ.setdefault("GEMINI_API_KEY", str(st.secrets["GEMINI_API_KEY"]))
+except Exception:
+    pass    # ماكو ملف Secrets، يعني شغال على الحاسبة
+
+HOSTED = bool(os.getenv("HOSTED")) or str(Path(__file__).resolve()).startswith("/mount/src")   # البرنامج على سيرفر مو على الحاسبة
 DAILY_LIMIT = 300      # أقصى عدد أسئلة باليوم من كل الزوار، حتى ما يخلص حد المفتاح
 SESSION_LIMIT = 40
 HERE = Path(__file__).parent
